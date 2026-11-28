@@ -1,6 +1,6 @@
 # prompt-enhancer
 
-A Claude Code plugin that rewrites every prompt you submit into a clear, specific, well-structured prompt, then has Claude act on the improved version.
+A Claude Code plugin that rewrites every prompt you send into a clear, detailed, well-structured one before Claude acts on it. It uses a UserPromptSubmit hook and Claude Haiku, and learns your stack, style and preferences over time to personalize each rewrite. Never blocks a prompt, with raw: bypass, on/off toggle and local-only history.
 
 ## How it works
 
@@ -36,7 +36,7 @@ You can also edit `profile.md` by hand to correct or add preferences. Set `PROMP
 From GitHub:
 
 ```
-/plugin marketplace add <github-user>/prompt-enhancer
+/plugin marketplace add lavtrada/prompt_enhancer
 /plugin install prompt-enhancer@prompt-enhancer
 ```
 
