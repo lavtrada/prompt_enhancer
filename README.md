@@ -14,6 +14,23 @@ A Claude Code plugin that rewrites every prompt you submit into a clear, specifi
 
 The rewrite usually takes 2–5 seconds.
 
+## It learns how you work
+
+prompt-enhancer builds a profile of you over time and uses it in every rewrite:
+
+1. Every prompt you send is saved to `~/.claude/prompt-enhancer/history.jsonl` (the last 300 are kept). Slash commands and `!` prompts are not saved, and nothing is saved while the enhancer is off. Short replies such as "no, use TypeScript" *are* saved, because corrections show what you expect.
+2. Every 10 prompts, a detached background job asks Haiku to update `~/.claude/prompt-enhancer/profile.md` from your recent prompts. The profile covers your goals and projects, tech stack, preferences, communication style and common corrections. The job doesn't slow your prompt down.
+3. Every rewrite is given that profile, so "make login page" becomes, for example, a TypeScript + Next.js + Tailwind + Zod login page with no code comments, if that's how you work.
+
+| Command | What it does |
+|---|---|
+| `/enhancer-profile` | Show what it has learned about you |
+| `/enhancer-forget` | Erase the profile and the prompt history |
+
+You can also edit `profile.md` by hand to correct or add preferences. Set `PROMPT_ENHANCER_LEARN=0` to turn learning off completely.
+
+**Privacy:** your history and profile stay on your machine. Building the profile sends recent prompts to Claude Haiku through your own `claude` CLI login, the same way the rewrites do.
+
 ## Install
 
 From GitHub:
@@ -58,6 +75,8 @@ Requirements: `python3` and the `claude` CLI on your `PATH`, logged in.
 | `PROMPT_ENHANCER_MODEL` | `haiku` |
 | `PROMPT_ENHANCER_TIMEOUT` | `20` (seconds) |
 | `PROMPT_ENHANCER_STATE_DIR` | `~/.claude/prompt-enhancer` |
+| `PROMPT_ENHANCER_LEARN` | `1` (`0` turns learning off) |
+| `PROMPT_ENHANCER_LEARN_EVERY` | `10` (prompts between profile updates) |
 
 ## Test the hook directly
 
