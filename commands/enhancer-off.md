@@ -1,8 +1,8 @@
 ---
 description: Turn prompt-enhancer OFF (send prompts unchanged)
-allowed-tools: Bash(mkdir:*), Bash(touch:*)
+allowed-tools: Bash(sh:*)
 ---
 
-!`mkdir -p ~/.claude/prompt-enhancer && touch ~/.claude/prompt-enhancer/disabled && echo "prompt-enhancer: OFF"`
+!`sh "${CLAUDE_PLUGIN_ROOT}/hooks/run.sh" --off`
 
-Reply with exactly one short line confirming that prompt-enhancer is now OFF. Do nothing else.
+Reply with exactly one short line confirming the result shown above. Do nothing else.

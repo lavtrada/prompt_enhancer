@@ -1,8 +1,8 @@
 ---
 description: Turn prompt-enhancer ON (rewrite prompts automatically)
-allowed-tools: Bash(mkdir:*), Bash(rm:*)
+allowed-tools: Bash(sh:*)
 ---
 
-!`mkdir -p ~/.claude/prompt-enhancer && rm -f ~/.claude/prompt-enhancer/disabled && echo "prompt-enhancer: ON"`
+!`sh "${CLAUDE_PLUGIN_ROOT}/hooks/run.sh" --on`
 
-Reply with exactly one short line confirming that prompt-enhancer is now ON. Do nothing else.
+Reply with exactly one short line confirming the result shown above. Do nothing else.

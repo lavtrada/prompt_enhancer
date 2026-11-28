@@ -1,7 +1,7 @@
 {
   "name": "prompt-enhancer",
   "description": "Automatically rewrites every prompt you submit into a clear, specific, well-structured prompt (via Claude Haiku) and has Claude act on the improved version.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {
     "name": "lavtrada"
   },

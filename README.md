@@ -33,21 +33,86 @@ You can also edit `profile.md` by hand to correct or add preferences. Set `PROMP
 
 ## Install
 
-From GitHub:
+### macOS / Linux
+
+Requirements: the `claude` CLI (logged in) and Python 3.8+ (already on macOS and most Linux).
+
+In Claude Code:
 
 ```
 /plugin marketplace add lavtrada/prompt_enhancer
 /plugin install prompt-enhancer@prompt-enhancer
 ```
 
-From a local clone:
+Or in a terminal:
+
+```bash
+claude plugin marketplace add lavtrada/prompt_enhancer
+claude plugin install prompt-enhancer@prompt-enhancer
+```
+
+### Windows
+
+Requirements:
+
+1. **Git for Windows**: https://git-scm.com/downloads/win. Claude Code runs plugin hooks with the Git Bash it provides. Claude Code's own setup guide recommends it too.
+2. **Python 3.8+**: https://www.python.org/downloads/. In the installer, tick **"Add python.exe to PATH"**.
+3. **Claude Code**, installed and logged in.
+
+Check them in PowerShell or Command Prompt:
+
+```powershell
+git --version
+python --version
+claude --version
+```
+
+Then install, either inside Claude Code:
 
 ```
-/plugin marketplace add /path/to/prompt-enhancer
+/plugin marketplace add lavtrada/prompt_enhancer
 /plugin install prompt-enhancer@prompt-enhancer
 ```
 
-Requirements: `python3` and the `claude` CLI on your `PATH`, logged in.
+Or in PowerShell / Command Prompt:
+
+```powershell
+claude plugin marketplace add lavtrada/prompt_enhancer
+claude plugin install prompt-enhancer@prompt-enhancer
+```
+
+Restart Claude Code afterwards. The plugin finds Python as `python3`, `python` or `py -3`, and skips the fake Microsoft Store `python3` alias.
+
+If Claude Code can't find Git Bash, add this to `%USERPROFILE%\.claude\settings.json`:
+
+```json
+{ "env": { "CLAUDE_CODE_GIT_BASH_PATH": "C:\\Program Files\\Git\\bin\\bash.exe" } }
+```
+
+### Check that it works
+
+Start a new Claude Code session and type a prompt with 15+ characters. Within a few seconds you should see `✨ prompt-enhancer rewrote your prompt: ...`. If you don't, run `/hooks` and check that `UserPromptSubmit` lists the prompt-enhancer hook.
+
+### Update
+
+```
+/plugin marketplace update prompt-enhancer
+```
+
+### Uninstall
+
+```
+/plugin uninstall prompt-enhancer@prompt-enhancer
+```
+
+To also delete what it learned, remove `~/.claude/prompt-enhancer` (on Windows: `%USERPROFILE%\.claude\prompt-enhancer`).
+
+### Install from a local clone
+
+```
+/plugin marketplace add /path/to/prompt_enhancer
+/plugin install prompt-enhancer@prompt-enhancer
+```
 
 ## Bypass enhancement
 
@@ -81,6 +146,7 @@ Requirements: `python3` and the `claude` CLI on your `PATH`, logged in.
 ## Test the hook directly
 
 ```
-echo '{"prompt":"make login page"}' | ./hooks/enhance.py
-echo '{"prompt":"make login page"}' | PROMPT_ENHANCER_ACTIVE=1 ./hooks/enhance.py   # guard: no output
+echo '{"prompt":"make login page for my app"}' | sh hooks/run.sh
+echo '{"prompt":"make login page for my app"}' | PROMPT_ENHANCER_ACTIVE=1 sh hooks/run.sh   # guard: no output
+sh hooks/run.sh --profile
 ```

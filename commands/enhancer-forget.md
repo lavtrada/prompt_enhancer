@@ -1,8 +1,8 @@
 ---
 description: Erase everything prompt-enhancer has learned about you (history + profile)
-allowed-tools: Bash(rm:*)
+allowed-tools: Bash(sh:*)
 ---
 
-!`rm -f ~/.claude/prompt-enhancer/history.jsonl ~/.claude/prompt-enhancer/profile.md ~/.claude/prompt-enhancer/since_learn && echo "prompt-enhancer: learned profile and prompt history erased"`
+!`sh "${CLAUDE_PLUGIN_ROOT}/hooks/run.sh" --forget`
 
-Reply with exactly one short line confirming the learned profile and history were erased. Do nothing else.
+Reply with exactly one short line confirming the result shown above. Do nothing else.

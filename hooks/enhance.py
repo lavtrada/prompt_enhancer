@@ -20,7 +20,14 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
+
+IS_WINDOWS = os.name == "nt"
+# Windows: no console window for child processes; detach the learner.
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+DETACHED = (getattr(subprocess, "DETACHED_PROCESS", 0)
+            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
 
 GUARD_VAR = "PROMPT_ENHANCER_ACTIVE"
 MIN_LENGTH = 15
@@ -116,12 +123,18 @@ def run_model(system_prompt, user_message, timeout, cwd=None):
         return None
     env = dict(os.environ)
     env[GUARD_VAR] = "1"
+    sp_path = None
     try:
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", suffix=".md", delete=False
+        ) as f:
+            f.write(system_prompt)
+            sp_path = f.name
         result = subprocess.run(
             [
                 claude_bin, "-p",
                 "--model", MODEL,
-                "--system-prompt", system_prompt,
+                "--system-prompt-file", sp_path,
                 "--tools", "",
                 "--strict-mcp-config",
                 "--no-session-persistence",
@@ -130,12 +143,21 @@ def run_model(system_prompt, user_message, timeout, cwd=None):
             input=user_message,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             env=env,
             cwd=cwd if cwd and os.path.isdir(cwd) else None,
+            creationflags=NO_WINDOW,
         )
     except Exception:
         return None
+    finally:
+        if sp_path:
+            try:
+                os.remove(sp_path)
+            except OSError:
+                pass
     if result.returncode != 0:
         return None
     return result.stdout.strip() or None
@@ -178,7 +200,8 @@ def spawn_learner():
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
-            start_new_session=True,
+            start_new_session=not IS_WINDOWS,
+            creationflags=(DETACHED | NO_WINDOW) if IS_WINDOWS else 0,
             env=env,
         )
     except Exception:
@@ -239,6 +262,44 @@ def learn():
             pass
 
 
+# ---------------------------------------------------------------- commands
+# Used by the /enhancer-* slash commands, so they need no Unix tools.
+
+def cli(cmd):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+    os.makedirs(STATE_DIR, exist_ok=True)
+    if cmd == "--on":
+        if os.path.exists(DISABLED_FLAG):
+            os.remove(DISABLED_FLAG)
+        print("prompt-enhancer: ON")
+    elif cmd == "--off":
+        open(DISABLED_FLAG, "w").close()
+        print("prompt-enhancer: OFF")
+    elif cmd == "--forget":
+        for path in (HISTORY_FILE, PROFILE_FILE, COUNTER_FILE):
+            if os.path.exists(path):
+                os.remove(path)
+        print("prompt-enhancer: learned profile and prompt history erased")
+    elif cmd == "--profile":
+        try:
+            with open(HISTORY_FILE, encoding="utf-8") as f:
+                count = sum(1 for _ in f)
+        except OSError:
+            count = 0
+        state = "OFF" if os.path.exists(DISABLED_FLAG) else "ON"
+        print(f"Status: {state}")
+        print(f"Profile file: {PROFILE_FILE}")
+        print(f"Prompts recorded: {count}\n")
+        print(read_text(PROFILE_FILE) or
+              f"(no profile yet - it is built automatically every "
+              f"{LEARN_EVERY} prompts)")
+    else:
+        print("usage: enhance.py [--on|--off|--profile|--forget|--learn]")
+
+
 # ---------------------------------------------------------------- hook
 
 def main():
@@ -247,7 +308,7 @@ def main():
         pass_through()
 
     try:
-        data = json.load(sys.stdin)
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))
     except Exception:
         pass_through()
 
@@ -323,6 +384,9 @@ if __name__ == "__main__":
     try:
         if len(sys.argv) > 1 and sys.argv[1] == "--learn":
             learn()
+            sys.exit(0)
+        if len(sys.argv) > 1:
+            cli(sys.argv[1])
             sys.exit(0)
         main()
     except SystemExit:
