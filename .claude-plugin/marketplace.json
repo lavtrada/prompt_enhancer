@@ -1,0 +1,15 @@
+{
+  "name": "prompt-enhancer",
+  "description": "Marketplace for the prompt-enhancer Claude Code plugin",
+  "owner": {
+    "name": "lavtrada"
+  },
+  "plugins": [
+    {
+      "name": "prompt-enhancer",
+      "source": "./",
+      "description": "Automatically rewrites your prompts into clear, detailed, well-structured prompts before Claude acts on them.",
+      "version": "1.0.0"
+    }
+  ]
+}

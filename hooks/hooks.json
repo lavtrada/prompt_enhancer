@@ -1,0 +1,16 @@
+{
+  "description": "prompt-enhancer: rewrite each submitted prompt with Claude Haiku and inject it as additional context",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/enhance.py",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
