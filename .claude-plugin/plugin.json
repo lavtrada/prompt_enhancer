@@ -1,10 +1,67 @@
 {
   "name": "prompt-enhancer",
-  "description": "Automatically rewrites every prompt you submit into a clear, specific, well-structured prompt (via Claude Haiku) and has Claude act on the improved version.",
-  "version": "1.1.0",
+  "description": "Rewrites every prompt you send into a clear, detailed one before Claude acts on it, using the conversation for context and learning your style over time.",
+  "version": "1.2.0",
   "author": {
     "name": "lavtrada"
   },
   "license": "MIT",
-  "keywords": ["prompt", "prompt-engineering", "hooks", "UserPromptSubmit"]
+  "keywords": [
+    "prompt",
+    "prompt-engineering",
+    "hooks",
+    "UserPromptSubmit"
+  ],
+  "repository": "https://github.com/lavtrada/prompt_enhancer",
+  "homepage": "https://github.com/lavtrada/prompt_enhancer",
+  "icon": "assets/icon.png",
+  "userConfig": {
+    "auto_enhance": {
+      "type": "boolean",
+      "title": "Enhance prompts automatically",
+      "description": "Rewrite every prompt automatically. Turn off for manual mode: use /enhance <prompt> only when you want a rewrite.",
+      "default": true
+    },
+    "model": {
+      "type": "string",
+      "title": "Rewrite model",
+      "description": "Model used to rewrite prompts and build your profile (e.g. haiku, sonnet).",
+      "default": "haiku"
+    },
+    "min_length": {
+      "type": "number",
+      "title": "Minimum prompt length",
+      "description": "Prompts shorter than this many characters are sent unchanged.",
+      "default": 15,
+      "min": 0,
+      "max": 1000
+    },
+    "learn": {
+      "type": "boolean",
+      "title": "Learn my preferences",
+      "description": "Save prompts locally and build a profile of how you work, used to personalize rewrites.",
+      "default": true
+    },
+    "context_messages": {
+      "type": "number",
+      "title": "Conversation messages to include",
+      "description": "How many recent messages the rewriter sees, so follow-ups like 'fix that bug' make sense. 0 turns it off.",
+      "default": 4,
+      "min": 0,
+      "max": 20
+    },
+    "timeout": {
+      "type": "number",
+      "title": "Rewrite timeout (seconds)",
+      "description": "If a rewrite takes longer, your original prompt is sent unchanged.",
+      "default": 20,
+      "min": 5,
+      "max": 28
+    }
+  },
+  "network": {
+    "hosts": [
+      "api.anthropic.com"
+    ]
+  }
 }

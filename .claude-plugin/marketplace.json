@@ -8,8 +8,8 @@
     {
       "name": "prompt-enhancer",
       "source": "./",
-      "description": "Automatically rewrites your prompts into clear, detailed, well-structured prompts before Claude acts on them.",
-      "version": "1.1.0"
+      "description": "Rewrites every prompt you send into a clear, detailed one before Claude acts on it, using the conversation for context and learning your style over time.",
+      "version": "1.2.0"
     }
   ]
 }

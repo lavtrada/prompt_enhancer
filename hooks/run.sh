@@ -10,5 +10,5 @@ for PY in python3 python "py -3"; do
     exec $PY "$DIR/enhance.py" "$@"
   fi
 done
-case "$1" in --*) echo "prompt-enhancer: Python 3.8+ not found. Install it from https://www.python.org/downloads/ (Windows: tick 'Add python.exe to PATH')." ;; esac
+case "$1" in --on|--off|--profile|--forget|--profile-context) echo "prompt-enhancer: Python 3.8+ not found. Install it from https://www.python.org/downloads/ (Windows: tick 'Add python.exe to PATH')." ;; esac
 exit 0

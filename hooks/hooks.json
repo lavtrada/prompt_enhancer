@@ -1,5 +1,5 @@
 {
-  "description": "prompt-enhancer: rewrite each submitted prompt with Claude Haiku and inject it as additional context",
+  "description": "prompt-enhancer: rewrite each prompt with Claude Haiku (UserPromptSubmit) and remember Claude's replies for learning (Stop)",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -8,6 +8,17 @@
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\"",
             "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" --stop",
+            "timeout": 10
           }
         ]
       }
