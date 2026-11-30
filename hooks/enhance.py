@@ -9,7 +9,7 @@ Entry points (all routed through hooks/run.sh):
   --learn KEY        Background job: update the general profile and the notes
                      for project KEY from the recent history.
   --on / --off / --profile / --forget / --profile-context
-                     Used by the /enhancer-* and /enhance slash commands.
+                     Used by the /enhancer-* and /prompt-enhancer slash commands.
 
 Fail-open by design: on ANY error, timeout or skip condition the hook exits 0
 with no output, so the original prompt goes through unchanged.
@@ -634,7 +634,7 @@ def cli(cmd):
                   "/plugin configure prompt-enhancer@prompt-enhancer.")
     elif cmd == "--off":
         open(DISABLED_FLAG, "w").close()
-        print("prompt-enhancer: OFF (manual mode: use /enhance <prompt> when you want a rewrite)")
+        print("prompt-enhancer: OFF (manual mode: use /prompt-enhancer <prompt> when you want a rewrite)")
     elif cmd == "--forget":
         for path in (HISTORY_FILE, PROFILE_FILE, COUNTER_FILE):
             if os.path.exists(path):

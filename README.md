@@ -16,6 +16,11 @@ A Claude Code plugin that rewrites every prompt you send into a clear, detailed,
   <img src="assets/demo.gif" alt="prompt-enhancer rewriting 'make login page for the app' into a detailed prompt" width="720">
 </p>
 
+## Two ways to use it
+
+- **Automatic (default):** every prompt you send is enhanced before Claude sees it.
+- **On demand:** run `/enhancer-off` once, then type `/prompt-enhancer <your prompt>` only when you want a rewrite. See [Commands](#commands).
+
 ## How it works
 
 1. You type a prompt and press Enter.
@@ -95,13 +100,19 @@ Open a **new** Claude Code session and type something vague, such as `make a log
 |---|---|
 | `/enhancer-off` | Stop enhancing prompts automatically (manual mode) |
 | `/enhancer-on` | Turn automatic enhancement back on |
-| `/enhance <prompt>` | Enhance one prompt on request, show it, then do it |
+| `/prompt-enhancer <prompt>` | Enhance one prompt on demand, show it, then do it |
 | `/enhancer-profile` | Show what it has learned about you and this project |
 | `/enhancer-forget` | Erase the learned profile, project notes and prompt history |
 
 Each command can also be typed with the plugin prefix, e.g. `/prompt-enhancer:enhancer-off`.
 
-**Manual mode:** run `/enhancer-off`, then use `/enhance <prompt>` only when you want a rewrite.
+**On-demand only (manual mode):** run `/enhancer-off` once. From then on nothing is rewritten automatically, and you type `/prompt-enhancer <your prompt>` whenever you want a rewrite. For example:
+
+```
+/prompt-enhancer make login page for the app
+```
+
+Claude shows the enhanced prompt (using your learned profile and the conversation so far), then does it. Run `/enhancer-on` to go back to automatic mode.
 
 ## When prompts are not rewritten
 
@@ -121,7 +132,7 @@ Change settings with `/plugin configure prompt-enhancer@prompt-enhancer`, or ove
 
 | Setting | Environment variable | Default | Meaning |
 |---|---|---|---|
-| Enhance automatically | `PROMPT_ENHANCER_AUTO_ENHANCE` | `true` | `false` = manual mode (`/enhance` only) |
+| Enhance automatically | `PROMPT_ENHANCER_AUTO_ENHANCE` | `true` | `false` = manual mode (`/prompt-enhancer` only) |
 | Rewrite model | `PROMPT_ENHANCER_MODEL` | `haiku` | Model for rewrites and profile updates |
 | Minimum length | `PROMPT_ENHANCER_MIN_LENGTH` | `8` | Shorter prompts are sent unchanged |
 | Learn my preferences | `PROMPT_ENHANCER_LEARN` | `true` | `false` = no history, no profile |

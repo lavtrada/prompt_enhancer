@@ -12,10 +12,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python: ["3.9", "3.13"]
+        python: ["3.10", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
       - name: Check JSON manifests
@@ -26,4 +26,14 @@ jobs:
           done
       - name: Run tests (fake claude CLI, no login needed)
         shell: bash
-        run: python -m unittest discover -s tests -v
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee test-output.txt
+      - name: Report failures as annotations
+        if: failure()
+        shell: bash
+        run: |
+          # Surface the failing tests on the run summary page (visible without logs access)
+          grep -E "^(FAIL|ERROR):|Error|assert|Traceback|File \"" test-output.txt | head -40 | while IFS= read -r line; do
+            echo "::error::${line}"
+          done

@@ -1,5 +1,5 @@
 ---
-description: Rewrite a prompt into a clear, detailed one, show it, then do it (manual mode)
+description: Enhance a prompt on demand - rewrite it into a clear, detailed prompt, show it, then do it
 argument-hint: <your prompt>
 allowed-tools: Bash(sh:*)
 ---

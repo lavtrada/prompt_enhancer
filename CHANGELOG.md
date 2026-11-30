@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 (2026-12-01)
+- The on-demand command is renamed from `/enhance` to `/prompt-enhancer`. Use `/prompt-enhancer <your prompt>` together with `/enhancer-off` for on-demand-only mode.
+- Windows: the launcher now handles `\` path separators.
+- CI: Python 3.10 instead of 3.9 (3.9 isn't available on current Ubuntu runners), and newer GitHub actions.
+
 ## 1.2.0 (2026-11-28)
 
 **Smarter rewrites**
@@ -17,7 +22,7 @@
 
 **Nicer to use**
 - Settings are available in `/plugin configure`: auto-enhance, model, minimum length, learning, context size and timeout.
-- New `/enhance <prompt>` command for manual mode. Use it with `/enhancer-off` if you only want rewrites on request.
+- New on-demand command for manual mode (renamed to `/prompt-enhancer` in 1.2.1). Use it with `/enhancer-off` if you only want rewrites on request.
 - Acknowledgements like "yes", "ok", "go ahead" and "lgtm" are skipped. The minimum length dropped from 15 to 8 characters, so prompts like "dockerize this" are now enhanced.
 - New `PROMPT_ENHANCER_DEBUG_LOG` setting records why a prompt wasn't rewritten.
 
