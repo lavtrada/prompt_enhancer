@@ -324,9 +324,7 @@ def run_model(system_prompt, user_message, timeout):
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
+            # Bytes, not text mode: exact UTF-8 and no \n -> \r\n on Windows.
             env=env,
             # Neutral folder: no project CLAUDE.md to load (faster) and no
             # project paths for the rewriter to copy into the prompt.
@@ -335,7 +333,9 @@ def run_model(system_prompt, user_message, timeout):
             start_new_session=not IS_WINDOWS,
         )
         try:
-            stdout, stderr = proc.communicate(user_message, timeout=timeout)
+            out, err = proc.communicate(user_message.encode("utf-8"), timeout=timeout)
+            stdout = out.decode("utf-8", "replace")
+            stderr = err.decode("utf-8", "replace")
         except subprocess.TimeoutExpired:
             kill_tree(proc)
             debug(f"rewrite skipped: model call timed out after {timeout}s")

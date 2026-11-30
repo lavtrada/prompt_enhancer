@@ -19,7 +19,7 @@ import sys
 import time
 
 args = sys.argv[1:]
-stdin = sys.stdin.buffer.read().decode("utf-8")  # not the Windows ANSI code page
+stdin = sys.stdin.buffer.read().decode("utf-8").replace("\r\n", "\n")  # not the Windows ANSI code page
 system_prompt = ""
 if "--system-prompt-file" in args:
     with open(args[args.index("--system-prompt-file") + 1], encoding="utf-8") as f:
