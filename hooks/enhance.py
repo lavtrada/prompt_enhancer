@@ -20,6 +20,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -27,8 +28,8 @@ import time
 
 IS_WINDOWS = os.name == "nt"
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-DETACHED = (getattr(subprocess, "DETACHED_PROCESS", 0)
-            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
+NEW_GROUP = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+DETACHED = getattr(subprocess, "DETACHED_PROCESS", 0) | NEW_GROUP
 
 GUARD_VAR = "PROMPT_ENHANCER_ACTIVE"
 
@@ -315,23 +316,30 @@ def run_model(system_prompt, user_message, timeout):
             f.write(system_prompt)
             sp_path = f.name
         args += ["--system-prompt-file", sp_path]
-        result = subprocess.run(
+        # Popen + own process group, so a timeout can kill the whole tree:
+        # on Windows `claude` is often a .cmd wrapper whose child would
+        # otherwise keep running (and keep the hook waiting).
+        proc = subprocess.Popen(
             args,
-            input=user_message,
-            capture_output=True,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
             encoding="utf-8",
             errors="replace",
-            timeout=timeout,
             env=env,
             # Neutral folder: no project CLAUDE.md to load (faster) and no
             # project paths for the rewriter to copy into the prompt.
             cwd=tempfile.gettempdir(),
-            creationflags=NO_WINDOW,
+            creationflags=(NO_WINDOW | NEW_GROUP) if IS_WINDOWS else 0,
+            start_new_session=not IS_WINDOWS,
         )
-    except subprocess.TimeoutExpired:
-        debug(f"rewrite skipped: model call timed out after {timeout}s")
-        return None
+        try:
+            stdout, stderr = proc.communicate(user_message, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            kill_tree(proc)
+            debug(f"rewrite skipped: model call timed out after {timeout}s")
+            return None
     except Exception as exc:
         debug(f"rewrite skipped: could not run claude: {exc!r}")
         return None
@@ -341,13 +349,33 @@ def run_model(system_prompt, user_message, timeout):
                 os.remove(sp_path)
             except OSError:
                 pass
-    if result.returncode != 0:
-        debug(f"rewrite skipped: claude exited {result.returncode}: "
-              + shorten((result.stderr or "") + " " + (result.stdout or ""), 300))
+    if proc.returncode != 0:
+        debug(f"rewrite skipped: claude exited {proc.returncode}: "
+              + shorten((stderr or "") + " " + (stdout or ""), 300))
         return None
-    if not result.stdout.strip():
+    if not stdout.strip():
         debug("rewrite skipped: model returned nothing")
-    return result.stdout.strip() or None
+    return stdout.strip() or None
+
+
+def kill_tree(proc):
+    """Kill a process and everything it started, then reap it."""
+    try:
+        if IS_WINDOWS:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                           capture_output=True, creationflags=NO_WINDOW, timeout=10)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except Exception:
+        pass
+    try:
+        proc.kill()
+    except Exception:
+        pass
+    try:
+        proc.communicate(timeout=3)
+    except Exception:
+        pass
 
 
 # ---------------------------------------------------------------- context
